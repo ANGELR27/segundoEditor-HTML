@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Editor + Consola</title>
+  <link rel="stylesheet" href="app.css" />
+  <!-- Fuente moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Iconos externos -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Mini Editor">
+      <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="60%" stop-color="#4ea1ff"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <rect x="3" y="3" width="18" height="18" rx="4" fill="url(#g1)"/>
+        <path d="M8.5 12.5 6 10l2.5-2.5 1.06 1.06L8.12 10l1.44 1.44-1.06 1.06zm7-5L18 10l-2.5 2.5-1.06-1.06L15.88 10l-1.44-1.44 1.06-1.06z" fill="#0b0c0d" opacity="0.9"/>
+      </svg>
+      <span class="brand-name">Mini Editor</span>
+    </div>
+    <div class="actions">
+      <input id="fileUpload" class="hidden" type="file" accept=".html,.css,.js" multiple />
+      <input id="zipUpload" class="hidden" type="file" accept=".zip" />
+      <button class="btn" id="btnNew" title="Nuevo archivo"><i class="ri-add-line"></i><span>Nuevo</span></button>
+      <button class="btn" id="btnUpload" title="Subir archivos"><i class="ri-upload-2-line"></i><span>Subir</span></button>
+      <button class="btn" id="btnImportZip" title="Importar ZIP"><i class="ri-archive-line"></i><span>Import ZIP</span></button>
+      <button class="btn" id="btnExportZip" title="Exportar ZIP"><i class="ri-download-2-line"></i><span>Export ZIP</span></button>
+      <button class="btn" id="btnSave" title="Guardar proyecto"><i class="ri-save-3-line"></i><span>Guardar</span></button>
+      <div class="sep-vert"></div>
+      <select id="entrySelect" title="Archivo HTML de entrada"></select>
+      <button class="btn primary" id="btnRun" title="Ejecutar"><i class="ri-play-fill"></i><span>Run</span></button>
+      <button class="btn toggle" id="btnAutoRun" title="Auto ejecutar (Live Preview)"><i class="ri-flashlight-line"></i><span>Auto</span></button>
+      <div class="sep-vert"></div>
+      <div class="menu-trigger" id="themeMenuTrigger">
+        <button class="btn" title="Tema del editor"><i class="ri-palette-line"></i><span>Tema</span></button>
+        <div id="themeMenu" class="theme-menu hidden">
+          <button data-theme="matrix"><span>Matrix</span></button>
+          <button data-theme="monokai"><span>Monokai</span></button>
+          <button data-theme="tokyo"><span>Tokyo Night</span></button>
+          <button data-theme="dracula"><span>Drácula</span></button>
+          <button data-theme="onedark"><span>One Dark Pro</span></button>
+          <button data-theme="night-owl"><span>Night Owl</span></button>
+          <button data-theme="nord"><span>Nord</span></button>
+          <button data-theme="vs-dark"><span>VS Dark</span></button>
+          <button data-theme="solarized-dark"><span>Solarized Dark</span></button>
+          <button data-theme="github-dark"><span>GitHub Dark</span></button>
+          <button data-theme="ayu-mirage"><span>Ayu Mirage</span></button>
+          <div class="theme-preview" id="themePreview">
+            <div class="theme-preview-title">Preview</div>
+            <pre class="theme-preview-code"><code>
+<span class="kw">const</span> msg <span class="op">=</span> <span class="str">'Hola'</span>;
+<span class="kw">function</span> <span class="fn">saludar</span>() { 
+  <span class="kw">return</span> msg <span class="op">+</span> <span class="str">'!'</span>; 
+}
+// <span class="cm">comentario</span>
+            </code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="menu-trigger" id="accentMenuTrigger">
+        <button class="btn" title="Acento de la interfaz"><i class="ri-brush-line"></i><span>Acento</span></button>
+        <div id="accentMenu" class="theme-menu hidden">
+          <button data-accent="#4ea1ff"><span class="accent-swatch" style="background:#4ea1ff"></span><span>Azul</span></button>
+          <button data-accent="#a78bfa"><span class="accent-swatch" style="background:#a78bfa"></span><span>Violeta</span></button>
+          <button data-accent="#7dd3fc"><span class="accent-swatch" style="background:#7dd3fc"></span><span>Cian</span></button>
+          <button data-accent="#22c55e"><span class="accent-swatch" style="background:#22c55e"></span><span>Verde</span></button>
+          <button data-accent="#f59e0b"><span class="accent-swatch" style="background:#f59e0b"></span><span>Ámbar</span></button>
+          <button data-accent="#ec4899"><span class="accent-swatch" style="background:#ec4899"></span><span>Rosado</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Archivos</span>
+        <div class="menu-trigger" id="sidebarMoreTrigger">
+          <button title="Más acciones" class="icon-btn"><i class="ri-more-2-fill"></i></button>
+          <div id="sidebarMore" class="theme-menu hidden">
+            <button class="btn ghost" data-action="new-file"><i class="ri-file-add-line"></i><span>Nuevo archivo</span></button>
+            <button class="btn ghost" data-action="new-folder"><i class="ri-folder-add-line"></i><span>Nueva carpeta</span></button>
+            <button class="btn ghost" data-action="import-zip"><i class="ri-archive-line"></i><span>Import ZIP</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="filetree" id="fileTree" tabindex="0"></div>
+    </aside>
+    <div class="divider-vert" id="dividerVert" role="separator" aria-orientation="vertical" aria-label="Ajustar panel lateral"></div>
+    <section class="workspace" id="workspace">
+      <div class="tabs" id="tabs">
+        <div class="tabs-left" id="tabsFiles"></div>
+        <div class="tabs-right">
+          <button id="btnShowEditor" class="tab small active" title="Editor"><i class="ri-edit-2-line"></i><span>Editor</span></button>
+          <button id="btnShowPreview" class="tab small" title="Vista previa"><i class="ri-eye-line"></i><span>Preview</span></button>
+          <button id="btnSplitView" class="tab small" title="Vista dividida"><i class="ri-layout-right-2-line"></i><span>Split</span></button>
+        </div>
+      </div>
+      <div class="findbar hidden" id="findbar">
+        <input id="findInput" placeholder="Buscar... (Ctrl+F)" />
+        <input id="replaceInput" placeholder="Reemplazar... (Ctrl+H)" />
+        <button class="btn icon-only" id="btnFindPrev" title="Anterior"><i class="ri-arrow-up-s-line"></i></button>
+        <button class="btn icon-only" id="btnFindNext" title="Siguiente"><i class="ri-arrow-down-s-line"></i></button>
+        <button class="btn icon-only" id="btnReplace" title="Reemplazar"><i class="ri-swap-line"></i></button>
+        <button class="btn icon-only" id="btnReplaceAll" title="Reemplazar todo"><i class="ri-loop-right-line"></i></button>
+        <button class="btn icon-only" id="btnFindClose" title="Cerrar"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="main-panels" id="mainPanels">
+        <div id="editor" class="editor"></div>
+        <div class="split-handle" id="splitHandle" role="separator" aria-orientation="vertical" aria-label="Ajustar vista dividida"></div>
+        <div id="preview" class="preview hidden">
+          <iframe id="runner" sandbox="allow-scripts allow-modals"></iframe>
+        </div>
+      </div>
+      <div class="divider-horiz" id="dividerHoriz" role="separator" aria-orientation="horizontal" aria-label="Ajustar altura de consola"></div>
+      <section class="console" id="console">
+        <div class="console-toolbar">
+          <span>Consola</span>
+          <div>
+            <button id="btnFilterAll" class="btn toggle active" title="Todo">All</button>
+            <button id="btnFilterInfo" class="btn toggle" title="Info">Info</button>
+            <button id="btnFilterWarn" class="btn toggle" title="Warn">Warn</button>
+            <button id="btnFilterError" class="btn toggle" title="Error">Error</button>
+            <button class="btn" id="btnClearConsole" title="Limpiar">Limpiar</button>
+            <span class="sep-vert"></span>
+            <button class="btn" id="btnConsoleZoomOut" title="Disminuir tamaño (Ctrl + Rueda)">A-</button>
+            <button class="btn" id="btnConsoleZoomIn" title="Aumentar tamaño (Ctrl + Rueda)">A+</button>
+            <button class="btn" id="btnConsoleZoomReset" title="Restablecer tamaño">Reset</button>
+          </div>
+        </div>
+        <div id="consoleOutput" class="console-output"></div>
+      </section>
+      <div class="statusbar" id="statusbar" role="status">
+        <div class="status-left">
+          <span class="status-item" id="statusFile"><i class="ri-file-line"></i><span id="statusFileText">Sin archivo</span></span>
+          <span class="status-item" id="statusCursor">Ln 1, Col 1</span>
+          <span class="status-item" id="statusSize">0 B</span>
+        </div>
+        <div class="status-right">
+          <span class="status-item" id="statusAuto">Auto-Run OFF</span>
+          <span class="status-message" id="statusMessage"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Monaco Editor (CDN) -->
+  <script>window.MonacoEnvironment = { getWorkerUrl: function () { return URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/'};importScripts('https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })); } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.min.js"></script>
+  <script>
+    require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
+  </script>
+  <!-- Prettier Standalone + Parsers -->
+  <script src="https://cdn.jsdelivr.net/npm/prettier@3.3.3/standalone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prettier@3.3.3/plugins/html.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prettier@3.3.3/plugins/babel.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prettier@3.3.3/plugins/postcss.js"></script>
+  <!-- Emmet para Monaco -->
+  <script src="https://unpkg.com/emmet-monaco-es@4.1.1/dist/emmet-monaco-es.min.js"></script>
+  <!-- GSAP para micro-animaciones -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- JSZip para importar/exportar proyectos -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- localForage para persistencia en IndexedDB -->
+  <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+  <script src="app.js"></script>
+  <!-- Menú contextual para el árbol de archivos -->
+  <div id="contextMenu" class="context-menu hidden">
+    <button class="btn ghost" data-action="rename">Renombrar</button>
+    <button class="btn ghost" data-action="delete">Eliminar</button>
+  </div>
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden"></div>
+  <!-- Quick Input -->
+  <div id="quickInput" class="qi hidden" role="dialog" aria-modal="true">
+    <div class="qi-box">
+      <div class="qi-title" id="qiTitle">Ingresar nombre</div>
+      <div class="qi-sub" id="qiSubtitle"></div>
+      <input id="qiInput" class="qi-input" placeholder="nombre.ext o carpeta/ruta" />
+      <div class="qi-actions">
+        <button id="qiCancel">Cancelar</button>
+        <button id="qiOk" class="primary">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
